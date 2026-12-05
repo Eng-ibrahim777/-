@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETLAB - المختبر الشبكي الرقمي</title>
+    
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Main Stylesheet (v5.0.0) -->
+    <link rel="stylesheet" href="/style.css?v=5.0.0">
+
+    <!-- تهيئة الثيم قبل الرسم لمنع الوميض (FOUC) -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('netlab_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- شاشة البداية (Splash Screen) -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo-img-wrapper">
+                <img src="/logo.png" alt="NETLAB Logo" class="splash-logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-network-wired\' style=\'font-size:2.8rem; color:var(--accent-cyan)\'></i>';">
+            </div>
+            <h2>NETLAB</h2>
+            <p id="splashSubtitle">المختبر الشبكي الرقمي التفاعلي</p>
+        </div>
+    </div>
+
+    <!-- الخلفية التقنية المتحركة -->
+    <div class="tech-bg-overlay"></div>
+    <div class="cyber-grid"></div>
+
+    <!-- شريط الإعلانات العامة (Broadcast Banner) -->
+    <div id="broadcastBanner" class="platform-broadcast-banner" style="display: none;">
+        <div class="broadcast-inner">
+            <span class="broadcast-badge"><i class="fa-solid fa-bullhorn"></i> إعلان</span>
+            <p id="broadcastMessage" class="broadcast-text"></p>
+            <button id="closeBroadcastBtn" class="broadcast-close-btn" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+
+    <!-- الهيدر العلوي (Header) -->
+    <header class="app-header">
+        <div class="logo-container">
+            <div class="header-logo-glow">
+                <img src="/logo.png" alt="NETLAB" class="header-logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-server\' style=\'font-size:1.4rem; color:var(--accent-cyan)\'></i>';">
+            </div>
+            <div>
+                <h1>
+                    <span id="appMainTitle">NETLAB</span>
+                    <span class="badge-tech" id="appVersionBadge">v5.0 PRO</span>
+                </h1>
+                <p id="appSubTitle">بوابة إدارة المختبرات الأكاديمية والملفات الهندسية</p>
+            </div>
+        </div>
+
+        <div class="header-controls-group">
+            <div class="header-actions">
+                <!-- زر رفع تقرير طالب -->
+                <button id="openReportModalBtn" class="btn-danger-report">
+                    <i class="fa-solid fa-file-arrow-up"></i>
+                    <span id="btnReportText">رفع تقرير</span>
+                </button>
+
+                <!-- زر تقارير الطلبة (يظهر للمشرف/المطور) -->
+                <button id="openReportsDashBtn" class="btn btn-secondary" style="display: none;">
+                    <i class="fa-solid fa-inbox"></i>
+                    <span>التقارير</span>
+                    <span id="reportsCountBadge" class="badge-count" style="display: none;">0</span>
+                </button>
+
+                <!-- زر رفع ملف جديد (يظهر للمشرف/المطور) -->
+                <button id="openUploadModalBtn" class="btn btn-primary" style="display: none;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span id="btnUploadText">رفع ملف</span>
+                </button>
+
+                <!-- زر تبديل اللغة -->
+                <button id="langToggleBtn" class="btn-icon-toggle" title="تغيير اللغة / Switch Language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span id="langBtnLabel">EN</span>
+                </button>
+
+                <!-- زر تبديل الثيم -->
+                <button id="themeToggleBtn" class="btn-icon-toggle btn-theme-toggle" title="تغيير المظهر">
+                    <i class="fa-solid fa-sun" id="themeIcon"></i>
+                    <span id="themeBtnLabel">نهاري</span>
+                </button>
+
+                <!-- زر دخول الإدارة / تسجيل الخروج -->
+                <button id="adminAuthBtn" class="btn-admin-login-nav">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="adminBtnText">دخول المشرف</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي (Main Container) -->
+    <main class="container">
+        <!-- منطقة حاوية الشاشات الديناميكية (المطور / الأستاذ / اختيار مختبر الطالب) -->
+        <div id="dynamicLabWorkspace"></div>
+
+        <!-- منطقة السحب والإفلات للمشرف -->
+        <div id="adminDropZone" class="drop-zone" style="display: none;">
+            <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+            <h3 id="dropZoneTitle">اسحب وأفلت الملفات هنا للرفع السريع</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">يدعم PDF, DOCX, PPTX, ZIP, PKT, MP4</p>
+        </div>
+
+        <!-- شريط البحث والتصنيفات -->
+        <section class="controls-card">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن محاضرة، تجربة مختبرية، أو ملف برمجي..." autocomplete="off">
+            </div>
+
+            <div class="filter-controls-wrapper">
+                <div class="filter-tags" id="categoryFilterTags">
+                    <button class="tag active" data-category="all">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>الكل</span>
+                    </button>
+                </div>
+
+                <div class="admin-category-actions" id="adminCategoryControls" style="display: none;">
+                    <button id="addCategoryBtn" class="btn-add-cat">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>قسم جديد</span>
+                    </button>
+                    <button id="delCategoryBtn" class="btn-del-cat">
+                        <i class="fa-solid fa-folder-minus"></i>
+                        <span>حذف قسم</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- شبكة عرض الملفات -->
+        <section id="filesGrid" class="files-grid"></section>
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="app-footer-tech">
+        <p><i class="fa-solid fa-microchip"></i> NETLAB Digital Engineering Infrastructure &copy; 2026</p>
+    </footer>
+
+    <!-- ========================================================
+         النوافذ المنبثقة (Modals)
+         ======================================================== -->
+
+    <!-- 1. نافذة تسجيل دخول المشرف / المطور -->
+    <div id="loginModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-shield-halved" style="color: var(--accent-cyan);"></i> تسجيل الدخول الإداري</h3>
+                <button class="close-btn" data-close="loginModal">&times;</button>
+            </div>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>اسم المستخدم أو الرمز التعريفي</label>
+                    <input type="text" id="adminUsernameInput" placeholder="أدخل اسم المستخدم..." required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="adminPasswordInput" placeholder="••••••••" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close="loginModal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">دخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. نافذة رفع ملف جديد (للمشرف) -->
+    <div id="uploadModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-cyan);"></i> إضافة ملف جديد</h3>
+                <button class="close-btn" data-close="uploadModal">&times;</button>
+            </div>
+            <form id="uploadFileForm">
+                <div class="form-group">
+                    <label>عنوان الملف أو التجربة</label>
+                    <input type="text" id="fileTitleInput" placeholder="مثال: Lab 01 - VLAN Configuration" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>التصنيف / القسم</label>
+                        <select id="fileCategorySelect" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>المختبر المخصص</label>
+                        <select id="fileLabSelect">
+                            <option value="all">جميع المختبرات</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>وصف مختصر (اختياري)</label>
+                    <textarea id="fileDescInput" rows="2" placeholder="أضف ملاحظات أو تفاصيل حول الملف..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>اختيار الملف من الجهاز</label>
+                    <div class="file-picker-box" id="filePickerTrigger">
+                        <i class="fa-solid fa-file-circle-plus" style="font-size: 1.8rem; color: var(--accent-cyan); margin-bottom: 6px;"></i>
+                        <p id="selectedFileNameDisplay" style="font-size: 0.88rem; font-weight: 700;">اضغط هنا لاختيار الملف</p>
+                        <input type="file" id="actualFileInput" style="display: none;" required>
+                    </div>
+                    <div class="progress-bar-container" id="uploadProgressContainer">
+                        <div class="progress-bar" id="uploadProgressBar"></div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close="uploadModal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary" id="submitUploadBtn">رفع ونشر</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. نافذة تعديل بيانات الملف -->
+    <div id="editModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-to-square" style="color: var(--accent-cyan);"></i> تعديل بيانات الملف</h3>
+                <button class="close-btn" data-close="editModal">&times;</button>
+            </div>
+            <form id="editFileForm">
+                <input type="hidden" id="editFileId">
+                <div class="form-group">
+                    <label>عنوان الملف</label>
+                    <input type="text" id="editFileTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف</label>
+                    <select id="editFileCategory" required></select>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea id="editFileDesc" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close="editModal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. نافذة تأكيد الحذف -->
+    <div id="deleteModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger-red);"></i> تأكيد الحذف</h3>
+                <button class="close-btn" data-close="deleteModal">&times;</button>
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-secondary);">هل أنت متأكد من حذف هذا العنصر نهائياً؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <span id="deleteTargetName" class="file-name-delete-target"></span>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close="deleteModal">تراجع</button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-danger-report">حذف نهائي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة رفع تقرير الطالب -->
+    <div id="studentReportModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-signature" style="color: var(--danger-red);"></i> إرسال تقرير مختبر</h3>
+                <button class="close-btn" data-close="studentReportModal">&times;</button>
+            </div>
+            <form id="studentReportForm">
+                <div class="form-group">
+                    <label>اسم الطالب الكامل</label>
+                    <input type="text" id="repStudentName" placeholder="الاسم الثلاثي..." required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>المرحلة / الشعبة</label>
+                        <input type="text" id="repStudentGroup" placeholder="مثال: الثالثة - A" required>
+                    </div>
+                    <div class="form-group">
+                        <label>رقم / اسم التجربة</label>
+                        <input type="text" id="repLabName" placeholder="مثال: Lab 3" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>ملف التقرير (PDF / DOCX)</label>
+                    <div class="file-picker-box" id="reportPickerTrigger">
+                        <i class="fa-solid fa-file-pdf" style="font-size: 1.7rem; color: var(--danger-red); margin-bottom: 5px;"></i>
+                        <p id="selectedReportName" style="font-size: 0.85rem; font-weight: 700;">اضغط لإرفاق ملف التقرير</p>
+                        <input type="file" id="reportFileInput" accept=".pdf,.doc,.docx,.zip" style="display: none;" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close="studentReportModal">إلغاء</button>
+                    <button type="submit" class="btn btn-danger-report">إرسال التقرير</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. نافذة لوحة تقارير الطلبة (للمشرف) -->
+    <div id="reportsDashModal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-folder-open" style="color: var(--accent-cyan);"></i> تقارير الطلبة المستلمة</h3>
+                <button class="close-btn" data-close="reportsDashModal">&times;</button>
+            </div>
+            <div id="reportsDashContent"></div>
+        </div>
+    </div>
+
+    <!-- شاشة الإغلاق / الصيانة (Lockdown Overlay) -->
+    <div id="siteLockdownOverlay" class="site-lockdown-overlay" style="display: none;">
+        <div class="loading-brand">
+            <img src="/logo.png" alt="NETLAB" class="loading-logo" onerror="this.style.display='none'">
+            <div class="lockdown-notice-card">
+                <span class="lockdown-badge"><i class="fa-solid fa-lock"></i> وضع الصيانة أو الإغلاق</span>
+                <h2 id="lockdownTitle" style="margin-bottom: 8px;">المختبر مغلق حالياً</h2>
+                <p id="lockdownMessage" style="color: var(--text-secondary); font-size: 0.92rem;">يرجى العودة في وقت لاحق أو التواصل مع مشرف المختبر.</p>
+                <div style="margin-top: 16px;">
+                    <button id="lockdownStaffLoginBtn" class="btn btn-primary">دخول الكادر التدريسي</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار ملفات تعريف الارتباط (Cookie Banner) -->
+    <div id="cookieConsentBanner" class="cookie-consent-banner" style="display: none;">
+        <div class="cookie-consent-inner">
+            <div class="cookie-consent-title-group">
+                <i class="fa-solid fa-cookie-bite cookie-icon-mini"></i>
+                <strong>تفضيلات الجلسة والتخزين المحلي</strong>
+            </div>
+            <p class="cookie-consent-desc">يستخدم الموقع التخزين المحلي لحفظ إعدادات المظهر واللغة وتسجيل الحضور المختبري.</p>
+            <div class="cookie-consent-actions">
+                <button id="acceptCookiesBtn" class="btn btn-primary btn-sm">موافق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toastNotification" class="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- Firebase & App Scripts -->
+    <script type="module" src="/app.js?v=5.0.0"></script>
+</body>
+</html>
+```[cite: 2]
+
+<ElicitationsGroup message="إذا واجهتك أي ملاحظة أثناء التطبيق أو احتجت توضيحاً إضافياً:">
+  <Elicitation label="عدم ظهور المؤشر المخصص" query="مؤشر الماوس المخصص لا يظهر على شاشتي. ما الذي يجب التحقق منه في المتصفح؟"/>
+  <Elicitation label="كتم أو تعديل الأصوات" query="كيف أستطيع إضافة زر لكتم أو خفض مستوى الأصوات التفاعلية في الواجهة؟"/>
+  <Elicitation label="ربط باقي العناصر في index.html" query="هل تحتاج عناصر إضافية في index.html لربط باقي النوافذ أو السكرينات؟"/>
+</ElicitationsGroup>
